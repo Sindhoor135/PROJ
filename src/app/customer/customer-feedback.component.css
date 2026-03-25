@@ -1,0 +1,28 @@
+.card {
+  border-top: 4px solid #ffc107;
+}
+
+.card-header {
+  background-color: #ffc107 !important;
+  color: #333;
+}
+
+.rating-input select {
+  font-size: 1rem;
+}
+
+textarea.form-control {
+  resize: vertical;
+  font-family: inherit;
+}
+
+.form-label {
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+}
+
+.text-muted {
+  display: block;
+  margin-top: 0.25rem;
+}

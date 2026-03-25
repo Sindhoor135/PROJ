@@ -1,0 +1,145 @@
+<div class="container mt-4">
+  <h2>👮 Officer: Book a Service</h2>
+  <hr>
+
+  <div class="alert alert-info mb-4">
+    <strong>ℹ️ Note:</strong> This interface is for authorized officers to create bookings on behalf of customers.
+  </div>
+
+  <div class="mb-4 p-3 bg-light border rounded">
+    <label class="form-label"><strong>Customer Type:</strong></label>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="customerType" id="registered" [checked]="isRegisteredCustomer" (change)="toggleCustomerType(true)">
+      <label class="form-check-label" for="registered">Registered Customer</label>
+    </div>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="customerType" id="unregistered" [checked]="!isRegisteredCustomer" (change)="toggleCustomerType(false)">
+      <label class="form-check-label" for="unregistered">Walk-in Customer</label>
+    </div>
+  </div>
+
+  <div *ngIf="isRegisteredCustomer" class="mb-4 border p-3 rounded bg-white">
+    <label class="form-label"><strong>Select Customer ID</strong></label>
+    <div class="input-group mb-2">
+      <input type="text" class="form-control" [(ngModel)]="selectedCustomerId" placeholder="Enter Customer ID">
+      <button class="btn btn-secondary" type="button" (click)="fetchCustomerDetails()">Fetch Details</button>
+    </div>
+    <div *ngIf="customerFetched" class="alert alert-success mt-2">
+      <strong>✓ Profile Loaded:</strong> {{ senderDetails.name }} | {{ senderDetails.contact }}
+    </div>
+  </div>
+
+  <form #officerForm="ngForm" (ngSubmit)="confirmBooking()" *ngIf="!isRegisteredCustomer || customerFetched" class="booking-form">
+
+    <div class="card mb-4">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Sender Details</h5>
+      </div>
+      <div class="card-body">
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+          <div class="col">
+            <label class="form-label">Sender Name</label>
+            <input type="text" class="form-control" name="senderName" [(ngModel)]="senderDetails.name" required #sName="ngModel">
+            <div *ngIf="sName.invalid && sName.touched" class="text-danger small">Name is required.</div>
+          </div>
+          <div class="col">
+            <label class="form-label">Sender Contact</label>
+            <input type="text" class="form-control" name="senderContact" [(ngModel)]="senderDetails.contact" required pattern="^[0-9]{10}$" #sContact="ngModel">
+            <div *ngIf="sContact.invalid && sContact.touched" class="text-danger small">10-digit number required.</div>
+          </div>
+          <div class="col">
+            <label class="form-label">Sender Email</label>
+            <input type="email" class="form-control" name="senderEmail" [(ngModel)]="senderDetails.email" placeholder="sender@example.com">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Sender Address</label>
+          <textarea class="form-control" name="senderAddress" [(ngModel)]="senderDetails.address" required rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0">Receiver Details</h5>
+      </div>
+      <div class="card-body">
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+          <div class="col">
+            <label class="form-label">Receiver Name</label>
+            <input type="text" class="form-control" name="receiverName" [(ngModel)]="booking.receiverName" required #rName="ngModel">
+            <div *ngIf="rName.invalid && rName.touched" class="text-danger small">Name is required.</div>
+          </div>
+          <div class="col">
+            <label class="form-label">Receiver Mobile</label>
+            <input type="text" class="form-control" name="receiverMobile" [(ngModel)]="booking.receiverMobile" required pattern="^[0-9]{10}$" #rMobile="ngModel">
+            <div *ngIf="rMobile.invalid && rMobile.touched" class="text-danger small">10-digit number required.</div>
+          </div>
+        </div>
+        <div class="row row-cols-1 row-cols-md-2 g-3">
+          <div class="col">
+            <label class="form-label">Receiver Address</label>
+            <textarea class="form-control" name="receiverAddress" [(ngModel)]="booking.receiverAddress" required rows="2"></textarea>
+          </div>
+          <div class="col">
+            <label class="form-label">PIN Code</label>
+            <input type="text" class="form-control" name="receiverPin" [(ngModel)]="booking.receiverPin" required>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header bg-warning">
+        <h5 class="mb-0">Parcel & Delivery Details</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Weight (grams)</label>
+            <input type="number" class="form-control" name="weightInGram" [(ngModel)]="booking.weightInGram" (ngModelChange)="calculateCost()" required min="1">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Delivery Type</label>
+            <select class="form-control" name="deliveryType" [(ngModel)]="booking.deliveryType" (ngModelChange)="calculateCost()">
+              <option value="Standard">Standard (₹30)</option>
+              <option value="Express">Express (₹80)</option>
+              <option value="Same-Day">Same-Day (₹150)</option>
+            </select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Packing Type</label>
+            <select class="form-control" name="packingPreference" [(ngModel)]="booking.packingPreference" (ngModelChange)="calculateCost()">
+              <option value="Basic">Basic (₹10)</option>
+              <option value="Premium">Premium (₹30)</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Contents</label>
+          <input type="text" class="form-control" name="contents" [(ngModel)]="booking.contents" placeholder="e.g., Books, Electronics">
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-info d-flex align-items-center justify-content-between">
+      <h4 class="mb-0">💰 Total Cost (Officer Fee Included): ₹{{ estimatedCost | number:'1.2-2' }}</h4>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="toggleCostDetails()">i</button>
+    </div>
+    <div *ngIf="showCostDetails" class="cost-details bg-white border p-3 rounded mb-3">
+      <div class="row row-cols-1 row-cols-md-2 g-2">
+        <div>Base + admin: ₹{{ costDetails.baseRate }}</div>
+        <div>Weight charge: ₹{{ costDetails.weightCharge | number:'1.2-2' }}</div>
+        <div>Delivery charge: ₹{{ costDetails.deliveryCharge }}</div>
+        <div>Packing charge: ₹{{ costDetails.packingCharge }}</div>
+        <div>Tax ({{ costDetails.taxPercent }}%): ₹{{ (costDetails.subtotal * costDetails.taxPercent / 100) | number:'1.2-2' }}</div>
+        <div><strong>Total: ₹{{ costDetails.total | number:'1.2-2' }}</strong></div>
+      </div>
+    </div>
+
+    <div class="d-grid gap-2 d-sm-flex justify-content-sm-end">
+      <button type="button" class="btn btn-secondary" (click)="resetForm()">Reset</button>
+      <button type="submit" class="btn btn-success btn-lg" [disabled]="officerForm.invalid">Confirm Booking</button>
+    </div>
+  </form>
+</div>

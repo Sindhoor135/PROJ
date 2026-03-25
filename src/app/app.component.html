@@ -1,0 +1,38 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="#" (click)="switchView('home')">📦 Parcel Booking System</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="#" (click)="switchView('customer-booking')">Customer Booking</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#" (click)="switchView('customer-feedback')">Customer Feedback</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#" (click)="switchView('officer-booking')">Officer Booking</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#" (click)="switchView('officer-feedback')">View Feedback</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-5">
+  <app-customer-booking *ngIf="currentView === 'customer-booking'"></app-customer-booking>
+  <app-customer-feedback *ngIf="currentView === 'customer-feedback'"></app-customer-feedback>
+  <app-officer-booking *ngIf="currentView === 'officer-booking'"></app-officer-booking>
+  <app-officer-view-feedback *ngIf="currentView === 'officer-feedback'"></app-officer-view-feedback>
+
+  <div *ngIf="currentView === 'home'" class="jumbotron">
+    <h1 class="display-4">Welcome to Parcel Booking System</h1>
+    <p class="lead">Manage your parcel bookings and feedback efficiently.</p>
+    <hr class="my-4">
+    <p>Use the navigation menu to access different features.</p>
+  </div>
+</div>

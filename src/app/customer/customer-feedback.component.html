@@ -1,0 +1,46 @@
+<div class="container mt-4">
+  <h2>⭐ Provide Feedback</h2>
+  <hr>
+
+  <div class="card">
+    <div class="card-header bg-warning">
+      <h5 class="mb-0">Share Your Experience</h5>
+    </div>
+    <div class="card-body">
+      <form #feedbackForm="ngForm" (ngSubmit)="submitFeedback()">
+        <div class="mb-3">
+          <label class="form-label">Booking ID</label>
+          <input type="text" class="form-control" name="bookingId" [(ngModel)]="bookingId" placeholder="Enter your booking ID" required #bid="ngModel">
+          <div *ngIf="bid.invalid && bid.touched" class="text-danger small">Booking ID is required.</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Rating</label>
+          <div class="rating-input">
+            <select class="form-control" name="rating" [(ngModel)]="feedback.rating" required>
+              <option [ngValue]="5">⭐⭐⭐⭐⭐ 5 - Excellent</option>
+              <option [ngValue]="4">⭐⭐⭐⭐ 4 - Good</option>
+              <option [ngValue]="3">⭐⭐⭐ 3 - Average</option>
+              <option [ngValue]="2">⭐⭐ 2 - Poor</option>
+              <option [ngValue]="1">⭐ 1 - Terrible</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Feedback Description</label>
+          <textarea class="form-control" rows="5" name="description" [(ngModel)]="feedback.description" required minlength="5" placeholder="Tell us about your experience..." #desc="ngModel"></textarea>
+          <div *ngIf="desc.invalid && desc.touched" class="text-danger small">
+            Please provide a description of at least 5 characters.
+          </div>
+          <small class="text-muted">{{ feedback.description.length }}/500 characters</small>
+        </div>
+
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-end">
+          <button type="button" class="btn btn-secondary" (click)="resetForm()">Clear</button>
+          <button type="submit" class="btn btn-success" [disabled]="feedbackForm.invalid">Submit Feedback</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
